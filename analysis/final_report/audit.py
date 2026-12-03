@@ -114,7 +114,8 @@ def key_facts():
     gaps = {k: v["sourceGap"] for k, v in log.items() if v.get("sourceGap")}
     F += [("수집=정제=분석 건수", E(f"{c(fetched)} = {c(summ['raw_rows'])} = {c(summ['clean_rows'])}")),
           ("수집 개월(완료/전체)", E(f"{sum(v['complete'] for v in log.values())} / {len(log)}")),
-          ("형식 오류·중복 0건", E(f"형식 오류 {summ['rejected']}건·중복 {summ['duplicates_removed']}건")),
+          ("형식 오류 제외 건수(표 3-2)", E(f"| 형식 오류로 제외 | {summ['rejected']} |")),
+          ("중복 제거 건수(표 3-2)", E(f"| 중복 제거 | {summ['duplicates_removed']} |")),
           ("원천 누락 비율", E(f"전체의 {100 * sum(gaps.values()) / (fetched + sum(gaps.values())):.2f}%"))]
     F += [(f"원천 누락 {k}", E(f"{k} {v}건")) for k, v in gaps.items()]
     lg = {"2021-05": (135, 134), "2023-02": (104, 103)}
