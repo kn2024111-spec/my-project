@@ -186,6 +186,28 @@ def resolve_citations(text):
     return "\n".join(lines), papers
 
 
+def build_toc(text):
+    """본문의 장·절 제목, 표 제목, 그림 제목을 그대로 뽑아 목차 페이지를 만든다(본문은 바꾸지 않음)."""
+    body = text.split("<!-- PAGEBREAK -->", 1)[1]
+    heads, tabs, figs = [], [], []
+    for line in body.splitlines():
+        if line.startswith("## ") and not line.startswith("## 정본 대조"):
+            heads.append(f"- {line[3:].strip()}")
+        elif line.startswith("### ") and not line.startswith("### 정본 자료"):
+            # '1. 제목'이 번호 목록으로 해석되지 않도록 마침표를 이스케이프
+            heads.append("    - " + re.sub(r"^(\d+)\.", r"\1\\.", line[4:].strip()))
+        m = re.match(r"^\*\*<표 (\d+-\d+)> (.+)\*\*$", line)
+        if m:
+            tabs.append(f"- <표 {m[1]}> {m[2]}")
+        m = re.match(r"^\*\*\[그림 (\d+-\d+)\] (.+)\*\*$", line)
+        if m:
+            figs.append(f"- [그림 {m[1]}] {m[2]}")
+    return ("<!-- TOC_START -->\n## 목차\n\n" + "\n".join(heads)
+            + "\n\n<!-- PAGEBREAK -->\n\n### 표 목록\n\n" + "\n".join(tabs)
+            + "\n\n### 그림 목록\n\n" + "\n".join(figs)
+            + "\n<!-- TOC_END -->\n\n<!-- PAGEBREAK -->"), len(heads), len(tabs), len(figs)
+
+
 def main():
     text = "\n\n".join((HERE / f"template_{i}.md").read_text(encoding="utf-8") for i in (1, 2, 3))
     tables = build_tables()
@@ -211,6 +233,11 @@ def main():
     refs, papers = resolve_citations(body_for_cites)
     text = text.replace("{{REFERENCES}}", refs)
     text = text.replace("{{AUDIT_LOG}}", f"{LOG_START}\n{LOG_END}")
+    # 표지 다음 쪽에 목차 삽입
+    toc, n_h, n_t, n_f = build_toc(text)
+    cover, rest = text.split("<!-- PAGEBREAK -->", 1)
+    text = cover + "<!-- PAGEBREAK -->\n\n" + toc + rest
+    print(f"목차: 장·절 {n_h}개, 표 {n_t}개, 그림 {n_f}개")
     OUT_MD.write_text(text, encoding="utf-8")
     (HERE / "citations.json").write_text(json.dumps(
         {k: {"title": v["title"], "year": v["year"], "url": v["url"]} for k, v in sorted(papers.items())},

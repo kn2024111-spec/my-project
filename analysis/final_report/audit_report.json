@@ -1,7 +1,7 @@
 {
- "auditedAt": "2026-12-03T14:01:57",
+ "auditedAt": "2026-12-03T14:06:33",
  "report": "analysis/FINAL_REPORT.md",
- "numbers_checked": 840,
+ "numbers_checked": 846,
  "dates_checked": 17,
  "citations_checked": 74,
  "citation_papers": 43,
@@ -9,15 +9,15 @@
  "paths_checked": 49,
  "context_facts_checked": 76,
  "structural_excluded": {
-  "장 번호": 14,
-  "표·그림 번호": 48,
+  "장 번호": 19,
+  "표·그림 번호": 76,
   "대안 번호": 14,
   "반론 번호": 4,
   "이론 용어": 6,
   "델파이 조사 차수": 3,
   "수식 기호": 3,
   "고유명사": 7,
-  "목록·제목 번호": 35,
+  "목록·제목 번호": 53,
   "원 숫자 목록": 15
  },
  "failures": []
