@@ -153,8 +153,26 @@ def build_tables():
     t["09_dong_top15"] = ("읍·면·동별 구조 건수 상위 15곳(추정)", table_md(
         ["순위", "읍·면·동(추정)", "건수"], [[i + 1, r["읍면동(추정)"], comma(r["건수"])] for i, r in df.iterrows()]))
     t["10_occupancy_est"] = ("추정 보호 두수 요약(일별 추정치는 원 파일 참고)", occupancy_summary())
+    t["species_summary"] = ("개와 고양이의 문제 구조 비교", species_summary())
     return t
 
+
+def species_summary():
+    """축종별 구성·1세 미만 비율(전체 기간)과 처리 결과(2019~2025년 종료 건)를 한 표로 통합."""
+    sp = read("04_species_by_year").drop(columns="year").sum()
+    ag = read("05_age_by_species").set_index("species")
+    df = pd.read_csv(ROOT / "data/processed/cheonan_rescues.csv", encoding="utf-8-sig")
+    end = df[(df["year"] <= 2025) & (df["outcome"] != "보호중")]
+    rows = []
+    for k in ("개", "고양이"):
+        v = end[end["species"] == k]["outcome"].value_counts(normalize=True) * 100
+        rows.append([k, f"{comma(sp[k])} ({d1(100 * sp[k] / sp.sum())}%)",
+                     d1(100 * ag.loc[k, "1세 미만"] / ag.loc[k].sum())] + [d1(v[o]) for o in ("반환", "입양", "자연사", "안락사")])
+    return table_md(["축종", "구조 건수(구성비)", "1세 미만 비율(%, 추정)", "반환(%)", "입양(%)", "자연사(%)", "안락사(%)"], rows) + \
+        "\n\n주: 구조 건수·1세 미만 비율은 전체 기간, 처리 결과 비율은 완결 연도(2019~2025년) 종료 건 기준. 기타 축종(137건)은 생략."
+
+
+SOURCES = {"species_summary": "`data/processed/cheonan_rescues.csv`, `analysis/tables/04_species_by_year.csv`, `analysis/tables/05_age_by_species.csv`"}
 
 FIGS = {
     "01_yearly": "연도별 구조(공고) 건수",
@@ -186,6 +204,25 @@ def resolve_citations(text):
     return "\n".join(lines), papers
 
 
+def check_numbering(text):
+    """표·그림 번호가 장별로 1부터 빠짐없이 이어지고, 본문이 가리키는 번호가 모두 실제로 있는지 확인."""
+    caps = {"표": re.findall(r"(?m)^\*\*<표 (\d+)-(\d+)>", text), "그림": re.findall(r"(?m)^\*\*\[그림 (\d+)-(\d+)\]", text)}
+    for kind, lst in caps.items():
+        seen = {}
+        for ch, n in lst:
+            expect = seen.get(ch, 0) + 1
+            assert int(n) == expect, f"{kind} {ch}-{n} 번호가 순서에 맞지 않음(기대 {ch}-{expect})"
+            seen[ch] = int(n)
+    have_t = {f"{a}-{b}" for a, b in caps["표"]}
+    have_f = {f"{a}-{b}" for a, b in caps["그림"]}
+    bad = [r for r in re.findall(r"<표 (\d+-\d+)>", text) if r not in have_t] + \
+          [r for r in re.findall(r"\[그림 (\d+-\d+)\]", text) if r not in have_f]
+    assert not bad, f"본문이 가리키는 표·그림 번호가 없음: {bad}"
+    assert 10 <= len(have_t) <= 12, f"표 {len(have_t)}개(10~12개여야 함)"
+    assert 5 <= len(have_f) <= 6, f"그림 {len(have_f)}개(5~6개여야 함)"
+    print(f"번호 검증: 표 {len(have_t)}개, 그림 {len(have_f)}개, 장별 연번·상호참조 이상 없음")
+
+
 def build_toc(text):
     """본문의 장·절 제목, 표 제목, 그림 제목을 그대로 뽑아 목차 페이지를 만든다(본문은 바꾸지 않음)."""
     body = text.split("<!-- PAGEBREAK -->", 1)[1]
@@ -214,20 +251,21 @@ def main():
     order_t, order_f = [], []
 
     def put_table(m):
-        key = m[1]
+        key, no = m[1], m[2]
         order_t.append(key)
         cap, md = tables[key]
-        return f"**<표 4-{len(order_t)}> {cap}**\n\n{md}\n\n자료: `analysis/tables/{key}.csv`"
+        src = SOURCES.get(key, f"`analysis/tables/{key}.csv`")
+        return f"**<표 {no}> {cap}**\n\n{md}\n\n자료: {src}"
 
     def put_fig(m):
-        key = m[1]
+        key, no = m[1], m[2]
         order_f.append(key)
-        return f"![{FIGS[key]}](figures/{key}.png)\n\n**[그림 4-{len(order_f)}] {FIGS[key]}**\n\n자료: `analysis/figures/{key}.png`"
+        return f"![{FIGS[key]}](figures/{key}.png)\n\n**[그림 {no}] {FIGS[key]}**\n\n자료: `analysis/figures/{key}.png`"
 
-    text = re.sub(r"\{\{TABLE:(\w+)\}\}", put_table, text)
-    text = re.sub(r"\{\{FIG:(\w+)\}\}", put_fig, text)
-    assert len(order_t) == 11 and len(set(order_t)) == 11, order_t
-    assert len(order_f) == 7 and sorted(order_f) == sorted(FIGS), order_f
+    text = re.sub(r"\{\{TABLE:(\w+)\|(\d+-\d+)\}\}", put_table, text)
+    text = re.sub(r"\{\{FIG:(\w+)\|(\d+-\d+)\}\}", put_fig, text)
+    assert "{{TABLE" not in text and "{{FIG" not in text, "처리되지 않은 표·그림 자리표시"
+    check_numbering(text)
 
     body_for_cites = text.split("## 참고문헌")[0]
     refs, papers = resolve_citations(body_for_cites)
@@ -242,7 +280,7 @@ def main():
     (HERE / "citations.json").write_text(json.dumps(
         {k: {"title": v["title"], "year": v["year"], "url": v["url"]} for k, v in sorted(papers.items())},
         ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"본문 작성: 표 {len(order_t)}개(분석 표), 그림 {len(order_f)}개, 인용 논문 {len(papers)}건")
+    print(f"본문 작성: 정본 CSV 표 {len(order_t)}개, 그림 {len(order_f)}개, 인용 논문 {len(papers)}건")
 
     # 정본 전수 대조
     r = subprocess.run([sys.executable, str(HERE / "audit.py")], capture_output=True, text=True)

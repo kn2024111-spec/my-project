@@ -49,11 +49,6 @@
   "year": 2022,
   "url": "https://doi.org/10.3389/fvets.2022.809340"
  },
- "Jardim 외(2026)": {
-  "title": "Trends in Intake, Length of Stay and Outcome Data in a Portuguese Animal Shelter Between 2018 and 2024",
-  "year": 2026,
-  "url": "https://doi.org/10.3390/ani16010141"
- },
  "Karsten 외(2017)": {
   "title": "An observational study of the relationship between Capacity for Care as an animal shelter management model and cat health, adoption and death in three animal shelters",
   "year": 2017,
@@ -74,30 +69,10 @@
   "year": 2015,
   "url": "https://doi.org/10.3390/ani5020332"
  },
- "Lee(2025)": {
-  "title": "Analysis of Medical Treatment Status and Outcomes of Rescued Cats in Regional Animal Shelters",
-  "year": 2025,
-  "url": "https://doi.org/10.47116/apjcri.2025.10.56"
- },
  "Lee(2026)": {
   "title": "An Analysis of Differences in Treatment Methods and Processing Periods Based on the General Characteristics of Rescued Dogs in Shelters",
   "year": 2026,
   "url": "https://doi.org/10.47116/apjcri.2026.10.53"
- },
- "Leij 외(2023)": {
-  "title": "Quantification of a shelter cat population: Trends in intake, length of stay and outcome data of cats in seven Dutch shelters between 2006 and 2021",
-  "year": 2023,
-  "url": "https://doi.org/10.1371/journal.pone.0285938"
- },
- "Ly 외(2021)": {
-  "title": "Inequitable Flow of Animals in and Out of Shelters: Comparison of Community-Level Vulnerability for Owner-Surrendered and Subsequently Adopted Animals",
-  "year": 2021,
-  "url": "https://doi.org/10.3389/fvets.2021.784389"
- },
- "Mavrovouniotis 외(2026)": {
-  "title": "Shelter Dog Census Changes Track Intakes but Resolve Slowly via Outcomes and Especially Adoptions",
-  "year": 2026,
-  "url": "https://doi.org/10.3390/ani16152400"
  },
  "Mavrovouniotis(2026)": {
   "title": "Changes in live release rates of dogs in government-related animal shelters are retrospectively associated with changes in adoptions but not returns to owner or any intake category",
@@ -114,16 +89,6 @@
   "year": 2014,
   "url": "https://doi.org/10.1080/10888705.2014.856250"
  },
- "Neal 외(2024)": {
-  "title": "Examining the Relationship Between Social Vulnerability and Animal Shelter Intakes and Outcomes: Patterns and Implications",
-  "year": 2024,
-  "url": "https://doi.org/10.3390/ani14223166"
- },
- "Oh 외(2021)": {
-  "title": "Jeju Animal Shelter abandoned animals status and actual condition analysis",
-  "year": 2021,
-  "url": "https://doi.org/10.7853/kjvs.2021.44.4.175"
- },
  "Protopopova 외(2014)": {
   "title": "In-Kennel Behavior Predicts Length of Stay in Shelter Dogs",
   "year": 2014,
@@ -139,11 +104,6 @@
   "year": 2026,
   "url": "https://doi.org/10.56771/jsmcah.v5.192"
  },
- "Reese(2022)": {
-  "title": "Community factors and animal shelter outcomes",
-  "year": 2022,
-  "url": "https://doi.org/10.1080/10888705.2022.2063021"
- },
  "Rodriguez 외(2022)": {
   "title": "Trends in Intake and Outcome Data From U.S. Animal Shelters From 2016 to 2020",
   "year": 2022,
@@ -153,11 +113,6 @@
   "title": "Shelters Reflect but Cannot Solve Underlying Problems with Relinquished and Stray Animals—A Retrospective Study of Dogs and Cats Entering and Leaving Shelters in Denmark from 2004 to 2017",
   "year": 2019,
   "url": "https://doi.org/10.3390/ani9100765"
- },
- "Siettou 외(2024)": {
-  "title": "An Overview of Greece’s Newly Established Progressive Stray Dog Management Laws",
-  "year": 2024,
-  "url": "https://doi.org/10.3390/pets2010001"
  },
  "Siettou(2026)": {
   "title": "Awareness of and engagement with microchipping services among UK dog owners",
@@ -194,11 +149,6 @@
   "year": 2015,
   "url": "https://doi.org/10.14432/j.macvetrev.2014.12.035"
  },
- "Wang(2025)": {
-  "title": "Comparative Analysis and Optimization of Stray Dog Rescue Policy",
-  "year": 2025,
-  "url": "https://doi.org/10.62051/ijsspa.v8n2.11"
- },
  "Yan 외(2023)": {
   "title": "Trends in Animal Shelter Management, Adoption, and Animal Death in Taiwan from 2012 to 2020",
   "year": 2023,
@@ -208,10 +158,5 @@
   "title": "Empirical Analysis on Factors Affecting Companion Animal Relinquishment: Policy Implications for Abandoned Animal Control",
   "year": 2022,
   "url": "https://doi.org/10.53865/kspa.2022.5.33.1.111"
- },
- "유민영 외(2015)": {
-  "title": "Evaluation of Animals Resister System Service Design for Right Companion Animals Culture",
-  "year": 2015,
-  "url": "https://doi.org/10.17280/jdd.2015.15.3.050"
  }
 }

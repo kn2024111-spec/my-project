@@ -187,6 +187,9 @@ def key_facts():
     for _, r in dong.head(5).iterrows():
         F.append((f"{r.iloc[0]} 순위", E(f"{r.iloc[0]}({c(r.iloc[1])}건)")))
     occ = rd("10_occupancy_est"); v = occ.iloc[:, 1]
+    F.append(("구 미상 비율", E(f"'미상'인 건이 {r1(100 * gu['미상'] / gu.sum())}%")))
+    rec = y[y["연도"].between(2024, 2026)]["일평균"]
+    F.append(("최근 세 해 일평균", E("일평균(" + ", ".join(f"{r1(v)}건" for v in rec) + ")")))
     F.append(("보호 두수 요약", E(f"평균 {round(v.mean())}마리, 최소 {int(v.min())}마리, 최대 {int(v.max())}마리({occ.iloc[v.idxmax(), 0]})")))
     lib = json.loads(LIB.read_text(encoding="utf-8"))
     F.append(("선행연구 건수", E(f"국내외 논문 {len(lib)}건")))
@@ -199,6 +202,18 @@ def key_facts():
         name, _, cl = t.partition("(")
         F.append((f"범주 {name}", rf"{E(name)} \({E(cl)} \| {n} \|"))
     return F
+
+
+# 압축 과정에서 본문에서 빠질 수 있는 세부 주장: 주어(앵커)가 보고서에 있을 때만 값까지 대조한다.
+# 앵커가 있는데 값이 다르면 불일치로 잡히므로, 빠진 주장이 틀린 값으로 되살아나는 경우도 검출된다.
+OPTIONAL = {
+    **{f"{m}월 평균": f"{m}월(" for m in (5, 6, 8, 9, 10)},
+    "토요일": "토요일 ", "일요일": "일요일 ",
+    "개 연도 변화": "개는 2019년", "고양이 연도 변화": "고양이는 2019년",
+    "개 나이": "개는 1세 미만이", "개 8세 이상": "8세 이상도", "고양이 1세 미만": "건으로 고양이의",
+    "미상 건수": "미상'이", "서북구 건수": "서북구 ", "동남구 건수": "동남구 ",
+    "성정동 순위": "성정동(", "성거읍 순위": "성거읍(", "기증 소요일": "기증은",
+}
 
 
 def strip_sections(text):
@@ -268,7 +283,11 @@ def main():
 
     # 6. 핵심 주장 맥락 대조
     facts = key_facts()
+    skipped = []
     for label, pat in facts:
+        if label in OPTIONAL and OPTIONAL[label] not in raw:
+            skipped.append(label)
+            continue
         if not re.search(pat, raw):
             fails.append({"type": "맥락", "value": label, "reason": f"정본 값이 이 맥락으로 보고서에 없음: {pat}"})
 
@@ -279,17 +298,18 @@ def main():
         "report": str(REPORT.relative_to(ROOT)) if REPORT.is_relative_to(ROOT) else str(REPORT),
         "numbers_checked": n_num, "dates_checked": n_date,
         "citations_checked": len(cites), "citation_papers": len(set(cites)),
-        "references_checked": len(ref_lines), "paths_checked": len(paths), "context_facts_checked": len(facts),
+        "references_checked": len(ref_lines), "paths_checked": len(paths), "context_facts_checked": len(facts) - len(skipped), "context_facts_not_in_report": skipped,
         "structural_excluded": structural, "failures": fails,
     }
     if len(sys.argv) > 1:  # 시험용 파일 대조 시에는 결과 파일을 덮어쓰지 않음
         print(json.dumps(fails, ensure_ascii=False)[:1500]); sys.exit(1 if fails else 0)
     (HERE / "audit_report.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    total = n_num + n_date + len(cites) + len(ref_lines) + len(paths) + len(facts)
+    n_fact = len(facts) - len(skipped)
+    total = n_num + n_date + len(cites) + len(ref_lines) + len(paths) + n_fact
     ok = total - len(fails)
     rate = 100 * ok / total if total else 0
     print(f"정본 대조: 수치 {n_num}개, 날짜 {n_date}개, 본문 인용 {len(cites)}회({len(set(cites))}편), "
-          f"참고문헌 {len(ref_lines)}건, 경로 {len(paths)}개, 핵심 주장 맥락 {len(facts)}개 → 불일치 {len(fails)}건")
+          f"참고문헌 {len(ref_lines)}건, 경로 {len(paths)}개, 핵심 주장 맥락 {n_fact}개(본문에 없는 세부 주장 {len(skipped)}개 제외) → 불일치 {len(fails)}건")
     for f in fails:
         print("  불일치:", f)
     if fails:
@@ -308,7 +328,7 @@ def main():
 | 본문 인용(저자·연도) | {len(cites)}회, {len(set(cites))}편 | 0 |
 | 참고문헌 서지(저자·연도·제목·학술지·DOI) | {len(ref_lines)} | 0 |
 | 저장소 파일 경로 | {len(paths)} | 0 |
-| 핵심 주장 맥락(정본에서 값을 다시 계산해 대상·값 쌍을 대조) | {len(facts)} | 0 |
+| 핵심 주장 맥락(정본에서 값을 다시 계산해 대상·값 쌍을 대조) | {n_fact} | 0 |
 
 - 수치가 아닌 구조 번호로 제외한 항목: {', '.join(f'{k} {v}개' for k, v in structural.items())}
 - 이 검증 로그 구역 자체의 숫자는 대조 대상에서 제외했다.
